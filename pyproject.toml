@@ -3,7 +3,7 @@ name = "grocy-mcp"
 version = "0.1.0"
 description = "MCP server for grocy-extended"
 requires-python = ">=3.11"
-dependencies = ["mcp>=2.4,<3", "httpx>=0.28"]
+dependencies = ["mcp>=2.4,<3", "httpx>=0.28", "uvicorn>=0.30"]
 
 [project.optional-dependencies]
 test = ["pytest>=8"]

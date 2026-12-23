@@ -2,7 +2,7 @@
 
 MCP server for [grocy-extended](https://github.com/AnasHafsi/grocy-extended). It talks to Grocy's
 REST API, so the app needs no changes. Tested against grocy-extended 1.1.0.
-Transport: stdio.
+Transports: stdio (local) and HTTP with a bearer token (remote).
 
 ## Setup
 
@@ -24,6 +24,29 @@ claude mcp add grocy --scope user \
 
 The key acts as its user, with that user's permissions. A non-admin user limits what the
 tools can do.
+
+## Remote access (phone, claude.ai)
+
+Run it as a container next to Grocy, behind a reverse proxy that provides HTTPS.
+Make a token with `openssl rand -hex 32`.
+
+```yaml
+  grocy-mcp:
+    build: /path/to/grocy-mcp
+    restart: unless-stopped
+    environment:
+      - GROCY_URL=http://grocy-extended
+      - GROCY_API_KEY=${GROCY_API_KEY}
+      - GROCY_MCP_TOKEN=${GROCY_MCP_TOKEN}
+    networks:
+      - proxy_network
+```
+
+Point the proxy at `grocy-mcp:8000`. In Claude, add a custom connector with the URL
+`https://<your host>/mcp`, sign-in method "API key", sent as `Authorization: Bearer <token>`.
+
+Anyone holding the token can do everything the Grocy API key allows, so use a non-admin
+user's key if you don't need user management. `upload_file` is not offered over HTTP.
 
 ## Tools
 

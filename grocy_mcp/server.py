@@ -34,7 +34,7 @@ REFERENCE = (
 UPLOAD_SUFFIXES = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".pdf"}
 
 
-def build_server(grocy: GrocyClient) -> MCPServer:
+def build_server(grocy: GrocyClient, local_files: bool = True) -> MCPServer:
     mcp = MCPServer("grocy", instructions=INSTRUCTIONS)
 
     async def names(entity: str) -> dict[int, str]:
@@ -493,19 +493,20 @@ def build_server(grocy: GrocyClient) -> MCPServer:
         """Call any modifying API path below /api. Can delete data and manage users."""
         return await grocy.request(method, path, json=body)
 
-    @mcp.tool(annotations=CHANGE)
-    async def upload_file(
-        group: Literal["productpictures", "recipepictures", "equipmentmanuals", "userpictures", "userfiles"],
-        file_path: str,
-    ) -> dict:
-        """Upload a local image or PDF. Then set e.g. the product's picture_file_name to file_name."""
-        path = Path(file_path).expanduser()
-        if path.suffix.lower() not in UPLOAD_SUFFIXES:
-            raise ToolError(f"Only these file types can be uploaded: {sorted(UPLOAD_SUFFIXES)}")
-        if not path.is_file():
-            raise ToolError(f"No such file: {path}")
-        encoded = b64encode(path.name.encode()).decode()
-        await grocy.request("PUT", f"/files/{group}/{quote(encoded, safe='')}", content=path.read_bytes())
-        return {"file_name": path.name}
+    if local_files:
+        @mcp.tool(annotations=CHANGE)
+        async def upload_file(
+            group: Literal["productpictures", "recipepictures", "equipmentmanuals", "userpictures", "userfiles"],
+            file_path: str,
+        ) -> dict:
+            """Upload a local image or PDF. Then set e.g. the product's picture_file_name to file_name."""
+            path = Path(file_path).expanduser()
+            if path.suffix.lower() not in UPLOAD_SUFFIXES:
+                raise ToolError(f"Only these file types can be uploaded: {sorted(UPLOAD_SUFFIXES)}")
+            if not path.is_file():
+                raise ToolError(f"No such file: {path}")
+            encoded = b64encode(path.name.encode()).decode()
+            await grocy.request("PUT", f"/files/{group}/{quote(encoded, safe='')}", content=path.read_bytes())
+            return {"file_name": path.name}
 
     return mcp
