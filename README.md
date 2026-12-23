@@ -32,7 +32,7 @@ Make a token with `openssl rand -hex 32`.
 
 ```yaml
   grocy-mcp:
-    build: /path/to/grocy-mcp
+    image: ghcr.io/anashafsi/grocy-mcp:latest
     restart: unless-stopped
     environment:
       - GROCY_URL=http://grocy-extended
@@ -41,6 +41,9 @@ Make a token with `openssl rand -hex 32`.
     networks:
       - proxy_network
 ```
+
+CI publishes the image after the tests pass: `latest` follows `main`, and `v*` tags get a version
+tag. To update, run `docker compose pull grocy-mcp && docker compose up -d grocy-mcp`.
 
 Point the proxy at `grocy-mcp:8000`. In Claude, add a custom connector with the URL
 `https://<your host>/mcp`, sign-in method "API key", sent as `Authorization: Bearer <token>`.
