@@ -1,0 +1,19 @@
+[project]
+name = "grocy-mcp"
+version = "0.1.0"
+description = "MCP server for grocy-extended"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.4,<3", "httpx>=0.28"]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+grocy-mcp = "grocy_mcp.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["grocy_mcp"]

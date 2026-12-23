@@ -1,0 +1,33 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, to catch SDK releases
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      grocy:
+        image: ghcr.io/anashafsi/grocy-extended:1.1.0
+        env:
+          GROCY_MODE: demo
+        ports:
+          - 9299:80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[test]'
+      - name: Create database and demo data
+        run: curl -sfL --retry 10 --retry-all-errors --max-time 180 -o /dev/null http://127.0.0.1:9299/
+      - run: pytest -v
+        env:
+          GROCY_TEST_URL: http://127.0.0.1:9299
